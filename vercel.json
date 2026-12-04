@@ -1,1 +1,8 @@
-{"version":2,"functions":{"api/reading.py":{"maxDuration":30}},"headers":[{"source":"/api/(.*)","headers":[{"key":"Cache-Control","value":"no-store"}]}]}
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "outputDirectory": "public",
+  "functions": {
+    "api/reading.py": { "maxDuration": 30 }
+  }
+}

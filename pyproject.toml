@@ -2,7 +2,4 @@
 name = "dalbit-saju"
 version = "0.1.0"
 requires-python = ">=3.12"
-dependencies = ["openai>=1.70,<3"]
-
-[tool.vercel]
-entrypoint = "api.reading:handler"
+dependencies = ["openai>=1.70,<3", "korean-saju==0.3.0"]

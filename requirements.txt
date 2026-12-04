@@ -1,1 +1,2 @@
 openai>=1.70,<3
+korean-saju==0.3.0
