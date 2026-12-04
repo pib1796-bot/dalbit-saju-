@@ -82,18 +82,17 @@ function inputBirth() {
   return fields.map((field, index) => String(field.valueAsNumber).padStart(index === 0 ? 4 : 2, '0')).join('-');
 }
 
-async function requestReading(payload, accessCode = '') {
+async function requestReading(payload) {
   const headers = {'Content-Type': 'application/json'};
-  if (accessCode) headers['X-Dalbit-Access'] = accessCode;
   const response = await fetch('/api/reading', {method: 'POST', headers, body: JSON.stringify(payload)});
   const data = await response.json().catch(() => null);
   if (!response.ok || !data) throw new Error(data?.detail || '서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.');
   return data;
 }
 
-function showChart(chart) {
+function showChart(chart, aiAvailable) {
   const {payload, name, gender} = report;
-  $('reportTitle').textContent = `${name || '손님'}님의 ${payload.topic}`;
+  $('reportTitle').textContent = `${name ? name + '님의 ' : ''}${payload.topic}`;
   const profile = [payload.birth, payload.calendar, payload.birth_time || '출생 시간 모름', gender];
   if (payload.calendar !== '양력') profile.push(`양력 환산 ${chart.solar_date}`);
   $('profile').textContent = profile.filter(Boolean).join(' · ');
@@ -104,7 +103,8 @@ function showChart(chart) {
   $('chartNote').textContent = chart.time_known
     ? '서울 기준으로 계산한 결과예요.'
     : '출생 시간을 모르면 시주는 비워 둬요. 절기가 바뀌는 날에는 연주나 월주도 미확정으로 표시될 수 있어요. 일주는 입력한 날짜의 낮을 기준으로 계산합니다.';
-  $('aiOutput').textContent = '';
+  $('aiAsk').hidden = !aiAvailable;
+  $('aiOutput').textContent = aiAvailable ? '' : 'AI 해설을 준비 중이에요.';
 }
 
 $('toResult').onclick = async () => {
@@ -124,10 +124,10 @@ $('toResult').onclick = async () => {
   button.disabled = true;
   $('formMessage').textContent = '만세력을 계산하고 있어요…';
   try {
-    const {chart} = await requestReading({...payload, action: 'chart'});
+    const {chart, ai_available: aiAvailable} = await requestReading({...payload, action: 'chart'});
     if (activeScreen !== 'form' || selectedTopic !== payload.topic) return;
     report = nextReport;
-    showChart(chart);
+    showChart(chart, aiAvailable);
     $('formMessage').textContent = '';
     go('result');
   } catch (error) {
@@ -138,19 +138,15 @@ $('toResult').onclick = async () => {
 };
 
 $('aiAsk').onclick = async () => {
-  const accessCode = $('accessCode').value.trim();
-  if (!accessCode || !/^[\x20-\x7e]+$/.test(accessCode)) {
-    $('aiOutput').textContent = '운영자 테스트 접속 코드를 확인해 주세요.';
-    return;
-  }
   const current = report;
   $('aiAsk').disabled = true;
   $('aiOutput').textContent = '해설을 준비하고 있어요…';
   try {
-    const {text} = await requestReading({...current.payload, action: 'reading'}, accessCode);
+    const {text} = await requestReading({...current.payload, action: 'public_reading'});
     if (current === report) {
       current.aiText = text;
       $('aiOutput').textContent = text;
+      $('aiAsk').hidden = true;
     }
   } catch (error) {
     if (current === report) $('aiOutput').textContent = error.message;
