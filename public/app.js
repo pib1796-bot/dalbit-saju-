@@ -140,9 +140,9 @@ $('toResult').onclick = async () => {
 $('aiAsk').onclick = async () => {
   const current = report;
   $('aiAsk').disabled = true;
-  $('aiOutput').textContent = '해설을 준비하고 있어요…';
+  $('aiOutput').textContent = '계산한 사주를 바탕으로 상세 풀이를 쓰고 있어요. 잠시만 기다려 주세요.';
   try {
-    const {text} = await requestReading({...current.payload, action: 'public_reading'});
+    const {text} = await requestReading({...current.payload, gender: current.gender, action: 'public_reading'});
     if (current === report) {
       current.aiText = text;
       $('aiOutput').textContent = text;

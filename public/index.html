@@ -16,7 +16,7 @@ button:disabled{opacity:.65;cursor:wait}
 </style></head><body><main class="app">
 <section class="screen on" id="intro"><div class="hero"><div class="brand">☾ 달빛사주 ☽</div><div class="hero-content"><h1>운명의 문이 열립니다</h1><p>“오셨군요.<br>달빛 아래 당신의 이야기를 펼쳐보겠습니다.”</p><button class="primary" id="enter">운명의 문 열기 ✦</button><p class="micro">전통 명리학을 바탕으로 한 사주 해석 체험</p></div></div><div style="padding:0 18px 25px"><button class="outline" style="width:100%" id="quick">운세 바로 둘러보기</button></div></section>
 <section class="screen" id="browse"><div class="content"><div class="top"><button class="back" data-go="intro">← 돌아가기</button><h2>운명의 서책</h2><span>☾</span></div><div class="seal float">✧ ☯ ✧</div><h3 class="lead">무엇이 궁금하신가요?</h3><p class="hint">마음이 향하는 운세를 선택하세요. 155가지의 전통 사주·운세 주제를 살펴볼 수 있습니다.</p><div class="panel"><input class="search" id="search" placeholder="재회운, 도화살, 재물운, 삼재 검색" aria-label="운세 검색"><div class="tabs" id="tabs"></div><div id="catalog"></div><div class="count" id="count"></div></div><div class="panel"><h3>✦ 선택한 운세</h3><div id="chosen" class="hint">아직 선택하지 않았습니다.</div></div><div class="sticky"><button class="primary" id="toForm">사주 정보 입력하기 →</button></div></div></section>
-<section class="screen" id="form"><div class="content"><div class="top"><button class="back" data-go="browse">← 운세 선택</button><h2>운명의 기록</h2><span>☾</span></div><div class="progress"><span class="done"></span><span class="done"></span><span></span></div><h3 class="lead">태어난 순간을 알려주세요</h3><p class="hint">생년월일과 출생 시간은 만세력 계산에 사용해요. 이름과 성별은 이 화면에서만 사용해요.</p><div class="panel"><h3 id="formTopic">선택한 운세</h3><div class="field"><label for="name">이름 또는 별명 (선택)</label><input id="name" maxlength="24" placeholder="예: 달님"></div><div class="field" id="solarField"><label for="birth">생년월일</label><input id="birth" type="date" min="1900-01-01" max="2100-12-31"></div>
+<section class="screen" id="form"><div class="content"><div class="top"><button class="back" data-go="browse">← 운세 선택</button><h2>운명의 기록</h2><span>☾</span></div><div class="progress"><span class="done"></span><span class="done"></span><span></span></div><h3 class="lead">태어난 순간을 알려주세요</h3><p class="hint">생년월일과 출생 시간은 만세력 계산에 써요. 성별을 선택하면 상세 풀이의 대운 계산에만 쓰고, 이름은 화면에만 표시해요.</p><div class="panel"><h3 id="formTopic">선택한 운세</h3><div class="field"><label for="name">이름 또는 별명 (선택)</label><input id="name" maxlength="24" placeholder="예: 달님"></div><div class="field" id="solarField"><label for="birth">생년월일</label><input id="birth" type="date" min="1900-01-01" max="2100-12-31"></div>
 <div id="lunarField" class="lunar-fields" hidden>
 <div class="field"><label for="lunarYear">연도</label><input id="lunarYear" type="number" inputmode="numeric" min="1900" max="2050" placeholder="1995"></div>
 <div class="field"><label for="lunarMonth">월</label><input id="lunarMonth" type="number" inputmode="numeric" min="1" max="12" placeholder="1"></div>
@@ -29,7 +29,7 @@ button:disabled{opacity:.65;cursor:wait}
 <h3>✦ 겉글자 오행</h3><p id="elements" class="hint"></p><p id="chartNote" class="note"></p>
 </div>
 <div class="panel"><h3>✦ AI 해설</h3>
-<div class="ai-controls"><p class="hint">사주팔자와 선택한 주제로 해설을 받아볼 수 있어요. AI에는 계산 결과와 주제만 전달돼요.</p>
+<div class="ai-controls"><p class="hint">사주에서 읽을 수 있는 성향, 선택한 운세의 근거와 시기별 흐름을 이야기로 풀어요. AI에는 계산 결과와 주제만 전달돼요.</p>
 <button class="outline" id="aiAsk" hidden style="width:100%">AI 해설 요청하기</button></div>
 <div id="aiOutput" class="report-text" role="status"></div>
 </div>
