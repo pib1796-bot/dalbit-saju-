@@ -137,6 +137,46 @@ def birth_chart(data):
     }
 
 
+
+READING_SECTIONS = {
+    "summary": ("한눈에 보는 풀이", "선택한 주제와 일간 또는 겉글자 오행을 연결해 요점을 설명합니다."),
+    "interpretation": ("내 사주에서 읽을 수 있는 점", "계산된 사실 하나의 의미와 주제에 적용할 때의 한계를 설명합니다."),
+    "next_step": ("지금 해볼 수 있는 것", "선택한 주제에 맞는 작고 구체적인 행동을 제안합니다."),
+}
+READING_FORMAT = {
+    "type": "json_schema",
+    "name": "dalbit_reading",
+    "strict": True,
+    "schema": {
+        "type": "object",
+        "properties": {
+            key: {"type": "string", "description": description}
+            for key, (_, description) in READING_SECTIONS.items()
+        },
+        "required": list(READING_SECTIONS),
+        "additionalProperties": False,
+    },
+}
+
+
+def format_reading(raw_text):
+    try:
+        sections = json.loads(raw_text)
+    except (TypeError, ValueError):
+        return None
+    if not isinstance(sections, dict) or sections.keys() != READING_SECTIONS.keys():
+        return None
+    paragraphs = []
+    for key, (heading, _) in READING_SECTIONS.items():
+        paragraph = sections[key]
+        if not isinstance(paragraph, str):
+            return None
+        paragraph = paragraph.strip()
+        if len(paragraph) < 75 or len(re.findall(r"[.!?。](?=\s|$)", paragraph)) < 2:
+            return None
+        paragraphs.append(f"{heading}\n{paragraph}")
+    return "\n\n".join(paragraphs)
+
 class handler(BaseHTTPRequestHandler):
     def do_GET(self):
         self.send_json(405, {"detail": "달빛사주 입력 화면에서 결과를 요청해 주세요."}, allow="POST")
@@ -207,15 +247,17 @@ class handler(BaseHTTPRequestHandler):
                     "오행 개수는 강약이나 길흉의 판정 근거로 삼지 않습니다. "
                     "미확정 주, 대운, 신살, 용신, 궁합 또는 특정 사건의 발생 여부를 만들어내지 않습니다. "
                     "자료가 부족한 주제는 필요한 자료와 해석 한계를 밝힙니다. 오락 및 자기성찰용으로 안내하고 "
-                    "건강·재정·법률 결정을 지시하거나 미래를 단정하지 않습니다. 일반 텍스트로 짧은 소제목 3개를 씁니다. 마크다운 기호는 쓰지 않습니다."
+                    "건강·재정·법률 결정을 지시하거나 미래를 단정하지 않습니다. 각 필드에는 제목 없이 3~4문장, 100~180자의 한국어 본문을 씁니다. 각 문장은 마침표로 끝냅니다. 세 필드는 내용을 반복하지 않습니다. 시험·합격 주제에서는 합격 가능성을 예측하지 않고, 오답 점검이나 시간 배분처럼 바로 적용할 공부 방법을 구체적으로 하나 제안합니다."
                 ),
                 input=json.dumps(facts, ensure_ascii=False).encode("utf-8", errors="replace").decode(),
+                text={"format": READING_FORMAT},
                 max_output_tokens=PILOT_MAX_OUTPUT_TOKENS,
                 store=False,
             )
-            if not response.output_text:
-                return self.send_json(502, {"detail": "AI 해설을 받지 못했어요. 잠시 후 다시 시도해 주세요."})
-            return self.send_json(200, {"text": response.output_text, "chart": chart})
+            reading = format_reading(response.output_text)
+            if reading is None:
+                return self.send_json(502, {"detail": "AI 해설 본문이 완성되지 않았어요. 잠시 후 다시 시도해 주세요."})
+            return self.send_json(200, {"text": reading, "chart": chart})
         except Exception as error:
             logger.warning("Dalbit AI request failed: %s", type(error).__name__)
             return self.send_json(502, {"detail": "AI 해설을 받지 못했어요. 잠시 후 다시 시도해 주세요."})
