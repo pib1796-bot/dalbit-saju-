@@ -140,12 +140,18 @@ $('toResult').onclick = async () => {
 $('aiAsk').onclick = async () => {
   const current = report;
   $('aiAsk').disabled = true;
-  $('aiOutput').textContent = '계산한 사주를 바탕으로 상세 풀이를 쓰고 있어요. 잠시만 기다려 주세요.';
+  $('aiOutput').textContent = '운세의 핵심을 정리하고 있어요…';
   try {
-    const {text} = await requestReading({...current.payload, gender: current.gender, action: 'public_reading'});
+    const {text, sections} = await requestReading({...current.payload, gender: current.gender, action: 'public_reading'});
     if (current === report) {
       current.aiText = text;
-      $('aiOutput').textContent = text;
+      if (Array.isArray(sections)) {
+        $('aiOutput').innerHTML = sections.map(({heading, body}) =>
+          `<section class="reading-point"><h4>${safe(heading)}</h4><p>${safe(body)}</p></section>`
+        ).join('');
+      } else {
+        $('aiOutput').textContent = text;
+      }
       $('aiAsk').hidden = true;
     }
   } catch (error) {
@@ -156,8 +162,9 @@ $('aiAsk').onclick = async () => {
 };
 
 $('copyReport').onclick = async () => {
-  const content = ['reportTitle', 'profile', 'pillars', 'elements', 'chartNote'].map((id) => $(id).innerText);
-  if (report?.aiText) content.push(report.aiText);
+  const content = [ $('reportTitle').innerText, report?.aiText,
+    ...['profile', 'pillars', 'elements', 'chartNote'].map((id) => $(id).innerText),
+  ].filter(Boolean);
   try {
     await navigator.clipboard.writeText(content.join('\n\n'));
     alert('복사했어요.');

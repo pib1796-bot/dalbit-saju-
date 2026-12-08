@@ -11,6 +11,8 @@
 .pillar b,.pillar span{display:block}
 .pillar b{font-size:clamp(14px,4.5vw,23px);margin:5px 0}
 button:disabled{opacity:.65;cursor:wait}
+.reading-point + .reading-point{margin-top:12px;padding-top:12px;border-top:1px solid currentColor}
+.reading-point h4,.reading-point p{margin:0}
 #aiOutput:empty,#formMessage:empty{display:none}
 @media print{.ai-controls,.result-actions,#again,.top{display:none!important}#aiOutput{color:#222}}
 </style></head><body><main class="app">
@@ -23,15 +25,15 @@ button:disabled{opacity:.65;cursor:wait}
 <div class="field"><label for="lunarDay">일</label><input id="lunarDay" type="number" inputmode="numeric" min="1" max="30" placeholder="1"></div>
 </div><div class="split"><div class="field"><label for="calendar">양력 / 음력</label><select id="calendar"><option>양력</option><option>음력(평달)</option><option>음력(윤달)</option></select></div><div class="field"><label for="gender">성별 (선택)</label><select id="gender"><option value="">선택 안 함</option><option>남성</option><option>여성</option></select></div></div><div class="field"><label for="time">출생 시간</label><input id="time" type="time"></div><label style="display:flex;align-items:center;gap:8px;color:#e4c8a7;font-size:13px"><input type="checkbox" id="unknown"> 태어난 시간을 몰라요</label><div class="goldline"></div><p class="hint" id="formMessage" role="status"></p><button class="primary" id="toResult">운명의 서책 펼치기 ✧</button></div><p class="note">양력 1900~2100년과 음력 1900~2050년을 지원해요. 출생 시간은 한국 표준시, 사주 계산은 서울 기준이에요.</p></div></section>
 <section class="screen" id="result"><div class="content"><div class="top"><button class="back" data-go="form">← 정보 수정</button><h2>운명의 해석</h2><span>☾</span></div><div class="progress"><span class="done"></span><span class="done"></span><span class="done"></span></div><div class="seal">📜</div><h3 class="lead" id="reportTitle">운명의 서책</h3><div id="report">
+<div class="panel"><h3>✦ 운세 핵심 요약</h3>
+<div class="ai-controls"><p class="hint">결론과 시기, 지금 할 일을 짧게 정리해 드려요.</p>
+<button class="outline" id="aiAsk" hidden style="width:100%">핵심 풀이 보기</button></div>
+<div id="aiOutput" class="report-text" role="status"></div>
+</div>
 <div class="panel"><h3>✦ 입력하신 정보</h3><div id="profile" class="hint"></div></div>
 <div class="panel">
 <h3>✦ 사주팔자</h3><div id="pillars" class="pillars"></div>
 <h3>✦ 겉글자 오행</h3><p id="elements" class="hint"></p><p id="chartNote" class="note"></p>
-</div>
-<div class="panel"><h3>✦ AI 해설</h3>
-<div class="ai-controls"><p class="hint">사주에서 읽을 수 있는 성향, 선택한 운세의 근거와 시기별 흐름을 이야기로 풀어요. AI에는 계산 결과와 주제만 전달돼요.</p>
-<button class="outline" id="aiAsk" hidden style="width:100%">AI 해설 요청하기</button></div>
-<div id="aiOutput" class="report-text" role="status"></div>
 </div>
 </div>
 <div class="result-actions"><button class="outline" id="copyReport">보고서 내용 복사</button><button class="outline" id="printReport">인쇄 · PDF 저장</button></div>
