@@ -275,7 +275,7 @@ def format_reading(raw_text):
         if not isinstance(paragraph, str):
             return None
         paragraph = " ".join(paragraph.split())
-        if not paragraph or len(paragraph) > 120:
+        if not paragraph:
             return None
         items.append({"heading": heading, "body": paragraph})
     return items
